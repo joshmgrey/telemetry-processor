@@ -3,7 +3,9 @@
 #include <thread>
 #include <vector>
 #include <memory>
+#include <atomic>
 
+#include "AnomalyDetector.h"
 #include "Satellite.h"
 #include "TelemetryReading.h"
 #include "ThreadSafeQueue.h"
@@ -11,12 +13,19 @@
 int main() {
     ThreadSafeQueue<TelemetryReading> queue;
     std::mutex printMutex;
+    AnomalyDetector detector;
+    std::atomic<int> anomalyCount(0);
 
     auto worker = [&](int id) {
         while (auto item = queue.pop()) {
-            std::lock_guard<std::mutex> lock(printMutex);
-            std::cout << "Worker: " << id << " processed: " << *item << '\n';
-            std::this_thread::sleep_for(std::chrono::milliseconds(10)); 
+            auto anomalies = detector.detect(*item);
+            {
+                std::lock_guard<std::mutex> lock(printMutex);
+                std::cout << "Worker " << id << ": " << *item;
+                for (const auto& a : anomalies) std::cout << " [" << a << "]";
+                std::cout << std::endl;
+            }
+            anomalyCount += static_cast<int>(anomalies.size()); 
         }
     };
     std::vector<std::thread> workers;
@@ -33,5 +42,6 @@ int main() {
     queue.close();                         // only then close the queue 
 
     for (auto& t : workers) t.join();
+    std::cout << "Anomalies flagged: " << anomalyCount << std::endl;
     std::cout << "All readings processed" << std::endl;
 }
