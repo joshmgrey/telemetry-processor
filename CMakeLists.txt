@@ -27,3 +27,7 @@ target_link_libraries(telemetry_tests GTest::gtest_main Threads::Threads)
 
 include(GoogleTest)
 gtest_discover_tests(telemetry_tests)
+
+add_executable(telemetry_bench bench/benchmark.cpp src/AnomalyDetector.cpp)
+target_include_directories(telemetry_bench PRIVATE include)
+target_link_libraries(telemetry_bench PRIVATE Threads::Threads)

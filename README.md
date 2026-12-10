@@ -63,6 +63,29 @@ The suite covers:
 - **Concurrency stress test:** 4 producers push 4,000 items while 3 consumers pop them. The test checks both the count and the sum, so any lost or duplicated item fails it.
 - **Anomaly rules:** normal readings, single and multiple anomalies, values exactly at a threshold, and custom thresholds.
 
+## Performance
+
+`bench/benchmark.cpp` measures end-to-end throughput: one producer pushes 200,000 readings while a pool of workers pops them, runs simulated per-reading processing, and checks each one for anomalies. Results are the median of 3 runs, built in Release mode on an 8-hardware-thread Windows machine (MSVC 2019):
+
+| Workers | Readings/sec (median) | Range across runs | Speedup |
+|---|---|---|---|
+| 1 | 355,548 | 309,760 to 361,196 | 1.0x |
+| 2 | 606,778 | 580,940 to 642,267 | 1.7x |
+| 4 | 1,134,155 | 1,130,600 to 1,139,846 | 3.2x |
+| 8 | 1,730,715 | 1,668,812 to 1,741,282 | 4.9x |
+
+Throughput scales with workers because each reading's processing costs far more than a queue push, so the workers, not the producer or the lock, are the bottleneck. Scaling is sublinear at 8 workers because 8 workers plus the producer oversubscribe the 8 hardware threads, all workers contend for one queue mutex, and hyperthreaded cores share execution resources.
+
+Run it yourself:
+
+```bash
+cmake --build build --config Release --target telemetry_bench
+./build/telemetry_bench                 # Linux/macOS
+.\build\Release\telemetry_bench.exe     # Windows
+```
+
+Benchmarks must be built in Release; Debug builds are several times slower and not representative. Results vary by machine.
+
 ## Continuous integration
 
 GitHub Actions runs on every push and pull request:
@@ -86,6 +109,8 @@ telemetry-processor/
 ├── tests/
 │   ├── AnomalyDetectorTests.cpp
 │   └── ThreadSafeQueueTests.cpp
+├── bench/
+│   └── benchmark.cpp
 ├── .github/workflows/ci.yml
 └── CMakeLists.txt
 ```
@@ -97,7 +122,7 @@ telemetry-processor/
 - [x] Anomaly detection with configurable thresholds
 - [x] GoogleTest suite with a concurrency stress test
 - [x] CI on GCC and MSVC with ThreadSanitizer
-- [ ] Throughput benchmark across worker counts
+- [x] Throughput benchmark across worker counts
 - [ ] clang-format check in CI
 
 ## Author
