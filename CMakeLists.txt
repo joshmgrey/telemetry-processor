@@ -1,10 +1,12 @@
 cmake_minimum_required(VERSION 3.20)
 project(TelemetryProcessor LANGUAGES CXX)
+find_package(Threads REQUIRED)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_executable(telemetry src/main.cpp src/Satellite.cpp src/AnomalyDetector.cpp)
+target_link_libraries(telemetry PRIVATE Threads::Threads)
 target_include_directories(telemetry PRIVATE include)
 
 include(FetchContent)
@@ -21,7 +23,7 @@ add_executable(telemetry_tests
     tests/ThreadSafeQueueTests.cpp
     src/AnomalyDetector.cpp)
 target_include_directories(telemetry_tests PRIVATE include)
-target_link_libraries(telemetry_tests GTest::gtest_main)
+target_link_libraries(telemetry_tests GTest::gtest_main Threads::Threads)
 
 include(GoogleTest)
 gtest_discover_tests(telemetry_tests)
