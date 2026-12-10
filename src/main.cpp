@@ -2,26 +2,36 @@
 #include <iostream>
 #include <thread>
 #include <vector>
+#include <memory>
 
+#include "Satellite.h"
+#include "TelemetryReading.h"
 #include "ThreadSafeQueue.h"
 
 int main() {
-    ThreadSafeQueue<int> queue;
+    ThreadSafeQueue<TelemetryReading> queue;
     std::mutex printMutex;
 
     auto worker = [&](int id) {
         while (auto item = queue.pop()) {
             std::lock_guard<std::mutex> lock(printMutex);
-            std::cout << "Worker: " << id << " processed reading " << *item << '\n';
+            std::cout << "Worker: " << id << " processed: " << *item << '\n';
             std::this_thread::sleep_for(std::chrono::milliseconds(10)); 
         }
     };
     std::vector<std::thread> workers;
     for (int i = 0; i < 2; ++i) workers.emplace_back(worker, i);
 
-    for (int i = 1; i <= 10; ++i) queue.push(i);
-    queue.close();
+    std::vector<std::unique_ptr<Satellite>> satellites;
+    satellites.push_back(std::make_unique<Satellite>(1, "ISS (Zarya)", queue, 5));
+    satellites.push_back(std::make_unique<Satellite>(2, "NOAA-20", queue, 5));
+    satellites.push_back(std::make_unique<Satellite>(3, "Landsat 9", queue, 5));
+
+    for (auto& s : satellites) s->start();
+    for (auto& s : satellites) s-> join(); // wait for all producers first
+    
+    queue.close();                         // only then close the queue 
 
     for (auto& t : workers) t.join();
-    std::cout << "All readings processed\n";
+    std::cout << "All readings processed" << std::endl;
 }
