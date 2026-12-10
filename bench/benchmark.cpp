@@ -35,8 +35,8 @@ double runBenchmark(int workerCount, int readingCount) {
     }
 
     for (int i = 0; i < readingCount; ++i) {
-        queue.push(TelemetryReading{1, "BenchSat", std::chrono::system_clock::now(), 
-                                    50.0 + i % 50, 25.0, -70.0});
+        queue.push(TelemetryReading{1, "BenchSat", std::chrono::system_clock::now(), 50.0 + i % 50,
+                                    25.0, -70.0});
     }
     queue.close();
     for (auto& t : workers) t.join();
@@ -45,18 +45,18 @@ double runBenchmark(int workerCount, int readingCount) {
     return readingCount / elapsed.count();
 }
 
-} // namespace
+}  // namespace
 
 int main() {
     constexpr int readingCount = 200000;
     std::cout << "Readings: " << readingCount
-              << " | Hardware threads: " << std::thread::hardware_concurrency() << std::endl << std::endl;
+              << " | Hardware threads: " << std::thread::hardware_concurrency() << std::endl
+              << std::endl;
     std::cout << std::left << std::setw(10) << "Workers" << "Readings/sec" << std::endl;
 
     for (int workers : {1, 2, 4, 8}) {
         double rate = runBenchmark(workers, readingCount);
-        std::cout << std::left << std::setw(10) << workers
-                  << std::fixed << std::setprecision(0) << rate << std::endl;
+        std::cout << std::left << std::setw(10) << workers << std::fixed << std::setprecision(0)
+                  << rate << std::endl;
     }
-              
 }

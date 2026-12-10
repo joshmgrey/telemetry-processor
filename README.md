@@ -123,7 +123,7 @@ telemetry-processor/
 - [x] GoogleTest suite with a concurrency stress test
 - [x] CI on GCC and MSVC with ThreadSanitizer
 - [x] Throughput benchmark across worker counts
-- [ ] clang-format check in CI
+- [x] clang-format check in CI
 
 ## Author
 

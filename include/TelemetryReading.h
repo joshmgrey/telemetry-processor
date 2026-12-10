@@ -1,9 +1,9 @@
 #pragma once
 
 #include <chrono>
+#include <iomanip>
 #include <ostream>
 #include <string>
-#include <iomanip>
 
 struct TelemetryReading {
     int satelliteId;
@@ -15,9 +15,8 @@ struct TelemetryReading {
 };
 
 inline std::ostream& operator<<(std::ostream& os, const TelemetryReading& r) {
-    return os << std::fixed << std::setprecision(1) 
-              << r.satelliteName
-              << " | battery " << r.batteryPercent << "%"
+    return os << std::fixed << std::setprecision(1) << r.satelliteName << " | battery "
+              << r.batteryPercent << "%"
               << " | temp " << r.temperatureC << " C"
               << " | signal " << r.signalStrengthDbm << " dBm";
 }

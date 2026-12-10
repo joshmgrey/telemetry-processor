@@ -1,11 +1,12 @@
 #include <gtest/gtest.h>
+
 #include "AnomalyDetector.h"
 
 namespace {
 TelemetryReading makeReading(double battery, double temp, double signal) {
     return {1, "TestSat", std::chrono::system_clock::now(), battery, temp, signal};
 }
-}
+}  // namespace
 
 TEST(AnomalyDetectorTests, NormalReadingHasNoAnomalies) {
     AnomalyDetector detector;

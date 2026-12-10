@@ -2,6 +2,7 @@
 
 #include <string>
 #include <thread>
+
 #include "TelemetryReading.h"
 #include "ThreadSafeQueue.h"
 

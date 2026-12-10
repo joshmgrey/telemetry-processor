@@ -8,7 +8,7 @@
 template <typename T>
 class ThreadSafeQueue {
 public:
-    void push(T item){
+    void push(T item) {
         {
             std::lock_guard<std::mutex> lock(mutex_);
             if (closed_) return;
@@ -35,7 +35,7 @@ public:
         }
         cv_.notify_all();
     }
-    
+
 private:
     std::queue<T> queue_;
     std::mutex mutex_;

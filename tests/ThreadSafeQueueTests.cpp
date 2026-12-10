@@ -1,7 +1,9 @@
 #include <gtest/gtest.h>
+
 #include <atomic>
 #include <thread>
 #include <vector>
+
 #include "ThreadSafeQueue.h"
 
 TEST(ThreadSafeQueueTests, PopReturnsItemsInOrder) {
@@ -35,13 +37,18 @@ TEST(ThreadSafeQueueTests, ConcurrentProducersAndConsumersLoseNothing) {
 
     for (int i = 0; i < 3; ++i) {
         consumers.emplace_back([&] {
-            while (auto item = q.pop()) { sum += *item; ++count; }
+            while (auto item = q.pop()) {
+                sum += *item;
+                ++count;
+            }
         });
     }
 
     std::vector<std::thread> prods;
     for (int p = 0; p < producers; ++p) {
-        prods.emplace_back([&]{ for (int i = 1; i <= perProducer; ++i) q.push(i); });
+        prods.emplace_back([&] {
+            for (int i = 1; i <= perProducer; ++i) q.push(i);
+        });
     }
     for (auto& t : prods) t.join();
     q.close();
